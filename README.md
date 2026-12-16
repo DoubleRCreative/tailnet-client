@@ -43,6 +43,17 @@ tailnet-client/
 | `node server.js` | Express server on port 3000; exposes REST endpoints that run CLI commands |
 | `Vue 3 + Tailwind + Shadcn-vue` | SPA frontend; polls `/api/status` every 15s, SSE login flow |
 
+## Environment Variables
+
+Copy `.env.example` to `.env` and adjust as needed:
+
+| Variable | Description |
+|---|---|
+| `PORT` | Host port mapped to the GUI (default `3000`) |
+| `PORT_SSH` | Host port forwarded for SSH (default `2222`) |
+| `HOSTNAME` | Container hostname / default Tailscale hostname |
+| `TS_LOGIN_SERVER` | Optional custom control/login server URL (e.g. `https://headscale.example.com`). Passed to `tailscale up --login-server=...` and shown in the GUI. |
+
 ## Quick Start
 
 ```bash

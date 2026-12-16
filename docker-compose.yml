@@ -18,6 +18,8 @@ services:
       - GUI_PORT=3000
       - TS_STATE_DIR=/var/lib/tailscale  # Tells Tailscale where to save state
       - TS_USERSPACE=false
+      # Optional: custom control/login server (e.g. Headscale)
+      - TS_LOGIN_SERVER=${TS_LOGIN_SERVER:-}
     cap_add:
       - NET_ADMIN
       - NET_RAW

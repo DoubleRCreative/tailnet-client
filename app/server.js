@@ -14,7 +14,7 @@ app.use(
   })
 );
 
-const LOGIN_SERVER = process.env.TS_LOGIN_SERVER || "";
+const LOGIN_SERVER = (process.env.TS_LOGIN_SERVER || "").trim().replace(/\/+$/, "");
 
 const ALLOWED_COMMANDS = {
   status: "tailscale status --json",
@@ -119,14 +119,30 @@ app.get("/api/version", async (req, res) => {
 });
 
 // POST /api/login — streams output via SSE so the auth URL appears immediately
-app.post("/api/login", (req, res) => {
+app.post("/api/login", async (req, res) => {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 
-  const args = ["up"];
+  // --reset avoids "requires mentioning all non-default flags" errors when
+  // prefs such as hostname were changed; re-apply saved prefs below.
+  const args = ["up", "--reset"];
   if (LOGIN_SERVER) args.push(`--login-server=${LOGIN_SERVER}`);
+
+  try {
+    const { stdout } = await runCommand(ALLOWED_COMMANDS.prefs);
+    const prefs = JSON.parse(stdout);
+    if (prefs.Hostname && validHostname(prefs.Hostname)) args.push(`--hostname=${prefs.Hostname}`);
+    if (prefs.ShieldsUp) args.push("--shields-up");
+    if (prefs.RunSSH) args.push("--ssh");
+    if (Array.isArray(prefs.AdvertiseRoutes) && prefs.AdvertiseRoutes.length > 0) {
+      args.push(`--advertise-routes=${prefs.AdvertiseRoutes.join(",")}`);
+    }
+    if (prefs.RouteAll) args.push("--accept-routes");
+  } catch (e) {
+    // Ignore prefs read errors; login will proceed with defaults for unset flags.
+  }
 
   const proc = spawn("tailscale", args);
 
