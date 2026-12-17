@@ -14,6 +14,8 @@ export interface SelfInfo {
 export interface PeerInfo {
   HostName: string
   DNSName: string
+  GivenName?: string
+  givenName?: string
   TailscaleIPs: string[]
   UserID: number
   Online: boolean

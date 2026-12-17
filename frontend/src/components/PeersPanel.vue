@@ -7,11 +7,16 @@ const props = defineProps<{
 }>()
 
 function nodeName(peer: PeerInfo): string {
+  // Headscale exposes the node's given name here when present.
+  const given = peer.GivenName || peer.givenName
+  if (given) return given
+  // Tailscale/Headscale status JSON carries the given name in DNSName.
   if (peer.DNSName) {
     const name = peer.DNSName.endsWith('.') ? peer.DNSName.slice(0, -1) : peer.DNSName
-    if (props.magicDnsSuffix && name.endsWith(props.magicDnsSuffix)) {
+    if (props.magicDnsSuffix && name.endsWith(`.${props.magicDnsSuffix}`)) {
       return name.slice(0, -props.magicDnsSuffix.length - 1)
     }
+    return name
   }
   return peer.HostName || 'unknown'
 }
