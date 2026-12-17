@@ -30,4 +30,4 @@ services:
     restart: unless-stopped
 
     # Forward ssh traffic to 2222
-    #entrypoint: "${ENTRYPOINT}"
+    entrypoint: "${ENTRYPOINT}"
